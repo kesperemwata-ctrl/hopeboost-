@@ -1,0 +1,365 @@
+{
+  "entities": {
+    "ServicePackage": {
+      "title": "ServicePackage",
+      "description": "Service de visibilité sociale configurable depuis l'administration HOPE BOOST",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 80,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "platform": {
+          "type": "string",
+          "enum": ["instagram", "tiktok", "facebook", "youtube", "telegram"]
+        },
+        "categoryKey": {
+          "type": "string",
+          "enum": [
+            "abonnes",
+            "followers",
+            "likes",
+            "vues",
+            "commentaires",
+            "partages",
+            "membres",
+            "reactions"
+          ]
+        },
+        "name": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 140
+        },
+        "description": {
+          "type": "string",
+          "minLength": 5,
+          "maxLength": 500
+        },
+        "image": {
+          "type": "string",
+          "minLength": 5,
+          "maxLength": 300
+        },
+        "unitLabel": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 40
+        },
+        "defaultQuantity": { "type": "number" },
+        "minQty": { "type": "number" },
+        "maxQty": { "type": "number" },
+        "stepQty": { "type": "number" },
+        "pricePer1000Usd": { "type": "number" },
+        "pricePer1000Cdf": { "type": "number" },
+        "deliverySpeed": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 120
+        },
+        "providerServiceId": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 64
+        },
+        "active": { "type": "boolean" },
+        "sortOrder": { "type": "number" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "id",
+        "platform",
+        "categoryKey",
+        "name",
+        "description",
+        "image",
+        "unitLabel",
+        "defaultQuantity",
+        "minQty",
+        "maxQty",
+        "stepQty",
+        "pricePer1000Usd",
+        "pricePer1000Cdf",
+        "deliverySpeed",
+        "providerServiceId",
+        "active",
+        "sortOrder",
+        "updatedAt"
+      ]
+    },
+    "StorePricingSettings": {
+      "title": "StorePricingSettings",
+      "description": "Configuration globale des devises et coordonnées de paiement Orange Money",
+      "type": "object",
+      "properties": {
+        "usdToCdfRate": { "type": "number" },
+        "orangeMoneyNumber": {
+          "type": "string",
+          "minLength": 6,
+          "maxLength": 32
+        },
+        "accountHolder": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 100
+        },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "usdToCdfRate",
+        "orangeMoneyNumber",
+        "accountHolder",
+        "updatedAt"
+      ]
+    },
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Profil client HOPE BOOST avec préférences et gestion administrateur",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "fullName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "email": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 160
+        },
+        "phone": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 40
+        },
+        "city": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 80
+        },
+        "preferredCurrency": {
+          "type": "string",
+          "enum": ["USD", "CDF"]
+        },
+        "notes": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 400
+        },
+        "blocked": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "uid",
+        "fullName",
+        "email",
+        "phone",
+        "city",
+        "preferredCurrency",
+        "notes",
+        "blocked",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "Promotion": {
+      "title": "Promotion",
+      "description": "Code promotionnel géré par l'administration HOPE BOOST",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 64,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "code": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 24,
+          "pattern": "^[A-Z0-9_\\-]+$"
+        },
+        "title": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 120
+        },
+        "discountType": {
+          "type": "string",
+          "enum": ["percent", "fixed_usd"]
+        },
+        "discountValue": { "type": "number" },
+        "minOrderUsd": { "type": "number" },
+        "active": { "type": "boolean" },
+        "expiresAt": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 32
+        },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "id",
+        "code",
+        "title",
+        "discountType",
+        "discountValue",
+        "minOrderUsd",
+        "active",
+        "expiresAt",
+        "updatedAt"
+      ]
+    },
+    "SocialOrder": {
+      "title": "SocialOrder",
+      "description": "Commande client persistante avec preuve de paiement Orange Money, promo, automatisation et suivi des 5 statuts",
+      "type": "object",
+      "properties": {
+        "orderNumber": {
+          "type": "string",
+          "minLength": 6,
+          "maxLength": 32,
+          "pattern": "^HB-[A-Z0-9\\-]+$"
+        },
+        "ownerUid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "customerName": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "customerPhone": { "type": "string", "minLength": 6, "maxLength": 40 },
+        "customerEmail": { "type": "string", "minLength": 0, "maxLength": 160 },
+        "platform": {
+          "type": "string",
+          "enum": ["instagram", "tiktok", "facebook", "youtube", "telegram"]
+        },
+        "serviceId": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 80,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "serviceName": { "type": "string", "minLength": 2, "maxLength": 140 },
+        "unitLabel": { "type": "string", "minLength": 1, "maxLength": 40 },
+        "quantity": { "type": "number" },
+        "targetLink": { "type": "string", "minLength": 3, "maxLength": 300 },
+        "currency": { "type": "string", "enum": ["USD", "CDF"] },
+        "exchangeRate": { "type": "number" },
+        "totalUsd": { "type": "number" },
+        "totalCdf": { "type": "number" },
+        "promoCode": { "type": "string", "minLength": 0, "maxLength": 32 },
+        "discountUsd": { "type": "number" },
+        "discountCdf": { "type": "number" },
+        "paymentMethod": {
+          "type": "string",
+          "enum": ["orange_money", "whatsapp_assisted"]
+        },
+        "paymentChannel": {
+          "type": "string",
+          "enum": ["orange_money_api", "orange_money_manual", "whatsapp_assisted"]
+        },
+        "transactionRef": { "type": "string", "minLength": 0, "maxLength": 120 },
+        "proofImageUrl": { "type": "string", "minLength": 0, "maxLength": 240 },
+        "proofFileName": { "type": "string", "minLength": 0, "maxLength": 140 },
+        "paymentSubmittedAt": { "type": "string", "minLength": 0, "maxLength": 40 },
+        "paymentVerifiedBy": { "type": "string", "minLength": 0, "maxLength": 160 },
+        "payToken": { "type": "string", "minLength": 0, "maxLength": 160 },
+        "providerOrderId": { "type": "string", "minLength": 0, "maxLength": 80 },
+        "fulfillmentMode": { "type": "string", "enum": ["manual", "provider_api"] },
+        "status": {
+          "type": "string",
+          "enum": [
+            "en_attente_de_paiement",
+            "paye",
+            "en_traitement",
+            "termine",
+            "annule"
+          ]
+        },
+        "adminNote": { "type": "string", "minLength": 0, "maxLength": 400 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "orderNumber",
+        "ownerUid",
+        "customerName",
+        "customerPhone",
+        "customerEmail",
+        "platform",
+        "serviceId",
+        "serviceName",
+        "unitLabel",
+        "quantity",
+        "targetLink",
+        "currency",
+        "exchangeRate",
+        "totalUsd",
+        "totalCdf",
+        "promoCode",
+        "discountUsd",
+        "discountCdf",
+        "paymentMethod",
+        "paymentChannel",
+        "transactionRef",
+        "proofImageUrl",
+        "proofFileName",
+        "paymentSubmittedAt",
+        "paymentVerifiedBy",
+        "payToken",
+        "providerOrderId",
+        "fulfillmentMode",
+        "status",
+        "adminNote",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "AdminRole": {
+      "title": "AdminRole",
+      "description": "Rôle administrateur attribué côté serveur",
+      "type": "object",
+      "properties": {
+        "email": { "type": "string", "maxLength": 160 },
+        "role": { "type": "string", "enum": ["admin"] }
+      },
+      "required": ["email", "role"]
+    }
+  },
+  "firestore": {
+    "/services/{serviceId}": {
+      "schema": { "$ref": "#/entities/ServicePackage" },
+      "description": "Services sociaux configurables (Instagram, TikTok, Facebook, YouTube, Telegram)"
+    },
+    "/settings/{settingId}": {
+      "schema": { "$ref": "#/entities/StorePricingSettings" },
+      "description": "Paramètres globaux de tarification et de change USD/CDF"
+    },
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Profils clients HOPE BOOST avec isolation PII"
+    },
+    "/promotions/{promoId}": {
+      "schema": { "$ref": "#/entities/Promotion" },
+      "description": "Codes promotionnels configurés depuis l'administration"
+    },
+    "/orders/{orderId}": {
+      "schema": { "$ref": "#/entities/SocialOrder" },
+      "description": "Commandes clients avec identifiant unique, preuve Orange Money, promo et automatisation"
+    },
+    "/admins/{adminId}": {
+      "schema": { "$ref": "#/entities/AdminRole" },
+      "description": "Liste des administrateurs autorisés"
+    }
+  }
+}

@@ -1,0 +1,6 @@
+{
+  "name": "HOPE BOOST",
+  "description": "Plateforme professionnelle de visibilité digitale et marketing sur Instagram, TikTok, Facebook, YouTube et Telegram. Tarifs en USD et CDF, paiement Orange Money.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

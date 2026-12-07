@@ -1,0 +1,305 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Pillar 4.1: Global Safety Net (Default Deny)
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Health check document used by startup testConnection()
+    match /test/connection {
+      allow get: if true;
+      allow list, write: if false;
+    }
+
+    // --- Global Hardened Primitives ---
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerifiedUser() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isAdmin() {
+      return isVerifiedUser() && (
+        exists(/databases/$(database)/documents/admins/$(request.auth.uid)) ||
+        request.auth.token.email == 'kesperemwata@gmail.com' ||
+        request.auth.token.email == 'maestrohope243@gmail.com'
+      );
+    }
+
+    // --- Validation Blueprints ---
+    function isValidPlatform(p) {
+      return p in ['instagram', 'tiktok', 'facebook', 'youtube', 'telegram'];
+    }
+
+    function isValidCategoryKey(c) {
+      return c in ['abonnes', 'followers', 'likes', 'vues', 'commentaires', 'partages', 'membres', 'reactions'];
+    }
+
+    function isValidOrderStatus(s) {
+      return s in ['en_attente_de_paiement', 'paye', 'en_traitement', 'termine', 'annule'];
+    }
+
+    function isValidService(data) {
+      return data.keys().hasAll([
+        'id', 'platform', 'categoryKey', 'name', 'description', 'image',
+        'unitLabel', 'defaultQuantity', 'minQty', 'maxQty', 'stepQty',
+        'pricePer1000Usd', 'pricePer1000Cdf', 'deliverySpeed', 'providerServiceId',
+        'active', 'sortOrder', 'updatedAt'
+      ]) && data.keys().hasOnly([
+        'id', 'platform', 'categoryKey', 'name', 'description', 'image',
+        'unitLabel', 'defaultQuantity', 'minQty', 'maxQty', 'stepQty',
+        'pricePer1000Usd', 'pricePer1000Cdf', 'deliverySpeed', 'providerServiceId',
+        'active', 'sortOrder', 'updatedAt'
+      ]) &&
+      isValidId(data.id) &&
+      data.id.size() >= 2 && data.id.size() <= 80 &&
+      isValidPlatform(data.platform) &&
+      isValidCategoryKey(data.categoryKey) &&
+      data.name is string && data.name.size() >= 2 && data.name.size() <= 140 &&
+      data.description is string && data.description.size() >= 5 && data.description.size() <= 500 &&
+      data.image is string && data.image.size() >= 5 && data.image.size() <= 300 &&
+      data.unitLabel is string && data.unitLabel.size() >= 1 && data.unitLabel.size() <= 40 &&
+      data.defaultQuantity is number && data.defaultQuantity >= 1 && data.defaultQuantity <= 10000000 &&
+      data.minQty is number && data.minQty >= 1 && data.minQty <= 1000000 &&
+      data.maxQty is number && data.maxQty >= data.minQty && data.maxQty <= 10000000 &&
+      data.stepQty is number && data.stepQty >= 1 && data.stepQty <= 1000000 &&
+      data.pricePer1000Usd is number && data.pricePer1000Usd >= 0 && data.pricePer1000Usd <= 100000 &&
+      data.pricePer1000Cdf is number && data.pricePer1000Cdf >= 0 && data.pricePer1000Cdf <= 500000000 &&
+      data.deliverySpeed is string && data.deliverySpeed.size() >= 2 && data.deliverySpeed.size() <= 120 &&
+      data.providerServiceId is string && data.providerServiceId.size() <= 64 &&
+      data.active is bool &&
+      data.sortOrder is number && data.sortOrder >= 0 && data.sortOrder <= 10000 &&
+      data.updatedAt is timestamp;
+    }
+
+    function isValidSetting(data) {
+      return data.keys().hasAll(['usdToCdfRate', 'orangeMoneyNumber', 'accountHolder', 'updatedAt']) &&
+        data.keys().hasOnly(['usdToCdfRate', 'orangeMoneyNumber', 'accountHolder', 'updatedAt']) &&
+        data.usdToCdfRate is number && data.usdToCdfRate >= 100 && data.usdToCdfRate <= 100000 &&
+        data.orangeMoneyNumber is string && data.orangeMoneyNumber.size() >= 6 && data.orangeMoneyNumber.size() <= 32 &&
+        data.accountHolder is string && data.accountHolder.size() >= 2 && data.accountHolder.size() <= 100 &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidUserProfile(data) {
+      return data.keys().hasAll([
+        'uid', 'fullName', 'email', 'phone', 'city', 'preferredCurrency',
+        'notes', 'blocked', 'createdAt', 'updatedAt'
+      ]) && data.keys().hasOnly([
+        'uid', 'fullName', 'email', 'phone', 'city', 'preferredCurrency',
+        'notes', 'blocked', 'createdAt', 'updatedAt'
+      ]) &&
+      isValidId(data.uid) &&
+      data.fullName is string && data.fullName.size() >= 1 && data.fullName.size() <= 120 &&
+      data.email is string && data.email.size() >= 3 && data.email.size() <= 160 &&
+      data.phone is string && data.phone.size() <= 40 &&
+      data.city is string && data.city.size() <= 80 &&
+      data.preferredCurrency in ['USD', 'CDF'] &&
+      data.notes is string && data.notes.size() <= 400 &&
+      data.blocked is bool &&
+      data.createdAt is timestamp &&
+      data.updatedAt is timestamp;
+    }
+
+    function isValidPromotion(data) {
+      return data.keys().hasAll([
+        'id', 'code', 'title', 'discountType', 'discountValue',
+        'minOrderUsd', 'active', 'expiresAt', 'updatedAt'
+      ]) && data.keys().hasOnly([
+        'id', 'code', 'title', 'discountType', 'discountValue',
+        'minOrderUsd', 'active', 'expiresAt', 'updatedAt'
+      ]) &&
+      isValidId(data.id) &&
+      data.id.size() >= 2 && data.id.size() <= 64 &&
+      data.code is string && data.code.size() >= 3 && data.code.size() <= 24 &&
+      data.code.matches('^[A-Z0-9_\\-]+$') &&
+      data.title is string && data.title.size() >= 2 && data.title.size() <= 120 &&
+      data.discountType in ['percent', 'fixed_usd'] &&
+      data.discountValue is number && data.discountValue > 0 && data.discountValue <= 100000 &&
+      (data.discountType != 'percent' || data.discountValue <= 95) &&
+      data.minOrderUsd is number && data.minOrderUsd >= 0 && data.minOrderUsd <= 100000 &&
+      data.active is bool &&
+      data.expiresAt is string && data.expiresAt.size() <= 32 &&
+      data.updatedAt is timestamp;
+    }
+
+    function isValidOrder(data) {
+      return data.keys().hasAll([
+        'orderNumber', 'ownerUid', 'customerName', 'customerPhone', 'customerEmail',
+        'platform', 'serviceId', 'serviceName', 'unitLabel', 'quantity', 'targetLink',
+        'currency', 'exchangeRate', 'totalUsd', 'totalCdf',
+        'promoCode', 'discountUsd', 'discountCdf',
+        'paymentMethod', 'paymentChannel', 'transactionRef', 'proofImageUrl', 'proofFileName',
+        'paymentSubmittedAt', 'paymentVerifiedBy', 'payToken',
+        'providerOrderId', 'fulfillmentMode',
+        'status', 'adminNote', 'createdAt', 'updatedAt'
+      ]) && data.keys().hasOnly([
+        'orderNumber', 'ownerUid', 'customerName', 'customerPhone', 'customerEmail',
+        'platform', 'serviceId', 'serviceName', 'unitLabel', 'quantity', 'targetLink',
+        'currency', 'exchangeRate', 'totalUsd', 'totalCdf',
+        'promoCode', 'discountUsd', 'discountCdf',
+        'paymentMethod', 'paymentChannel', 'transactionRef', 'proofImageUrl', 'proofFileName',
+        'paymentSubmittedAt', 'paymentVerifiedBy', 'payToken',
+        'providerOrderId', 'fulfillmentMode',
+        'status', 'adminNote', 'createdAt', 'updatedAt'
+      ]) &&
+      data.orderNumber is string && data.orderNumber.size() >= 6 && data.orderNumber.size() <= 32 &&
+      data.orderNumber.matches('^HB-[A-Z0-9\\-]+$') &&
+      isValidId(data.ownerUid) &&
+      data.customerName is string && data.customerName.size() >= 2 && data.customerName.size() <= 120 &&
+      data.customerPhone is string && data.customerPhone.size() >= 6 && data.customerPhone.size() <= 40 &&
+      data.customerEmail is string && data.customerEmail.size() <= 160 &&
+      isValidPlatform(data.platform) &&
+      isValidId(data.serviceId) &&
+      data.serviceId.size() >= 2 && data.serviceId.size() <= 80 &&
+      data.serviceName is string && data.serviceName.size() >= 2 && data.serviceName.size() <= 140 &&
+      data.unitLabel is string && data.unitLabel.size() >= 1 && data.unitLabel.size() <= 40 &&
+      data.quantity is number && data.quantity >= 1 && data.quantity <= 10000000 &&
+      data.targetLink is string && data.targetLink.size() >= 3 && data.targetLink.size() <= 300 &&
+      data.currency in ['USD', 'CDF'] &&
+      data.exchangeRate is number && data.exchangeRate >= 100 && data.exchangeRate <= 100000 &&
+      data.totalUsd is number && data.totalUsd >= 0 && data.totalUsd <= 1000000 &&
+      data.totalCdf is number && data.totalCdf >= 0 && data.totalCdf <= 5000000000 &&
+      data.promoCode is string && data.promoCode.size() <= 32 &&
+      data.discountUsd is number && data.discountUsd >= 0 && data.discountUsd <= 100000 &&
+      data.discountCdf is number && data.discountCdf >= 0 && data.discountCdf <= 500000000 &&
+      data.paymentMethod in ['orange_money', 'whatsapp_assisted'] &&
+      data.paymentChannel in ['orange_money_api', 'orange_money_manual', 'whatsapp_assisted'] &&
+      data.transactionRef is string && data.transactionRef.size() <= 120 &&
+      data.proofImageUrl is string && data.proofImageUrl.size() <= 240 &&
+      data.proofFileName is string && data.proofFileName.size() <= 140 &&
+      data.paymentSubmittedAt is string && data.paymentSubmittedAt.size() <= 40 &&
+      data.paymentVerifiedBy is string && data.paymentVerifiedBy.size() <= 160 &&
+      data.payToken is string && data.payToken.size() <= 160 &&
+      data.providerOrderId is string && data.providerOrderId.size() <= 80 &&
+      data.fulfillmentMode in ['manual', 'provider_api'] &&
+      isValidOrderStatus(data.status) &&
+      data.adminNote is string && data.adminNote.size() <= 400 &&
+      data.createdAt is timestamp &&
+      data.updatedAt is timestamp;
+    }
+
+    // --- Collection Rules ---
+
+    match /services/{serviceId} {
+      allow get: if isValidId(serviceId);
+      allow list: if true;
+      allow create: if isAdmin() && isValidId(serviceId) && isValidService(incoming()) &&
+        incoming().id == serviceId &&
+        incoming().updatedAt == request.time;
+      allow update: if isAdmin() && isValidId(serviceId) && isValidService(incoming()) &&
+        incoming().id == existing().id &&
+        incoming().updatedAt == request.time &&
+        incoming().diff(existing()).affectedKeys().hasOnly([
+          'name', 'description', 'image', 'unitLabel', 'defaultQuantity',
+          'minQty', 'maxQty', 'stepQty', 'pricePer1000Usd', 'pricePer1000Cdf',
+          'deliverySpeed', 'providerServiceId', 'active', 'sortOrder', 'updatedAt'
+        ]);
+      allow delete: if isAdmin() && isValidId(serviceId);
+    }
+
+    match /settings/{settingId} {
+      allow get: if isValidId(settingId);
+      allow list: if true;
+      allow create, update: if isAdmin() && isValidId(settingId) && isValidSetting(incoming()) &&
+        incoming().updatedAt == request.time;
+      allow delete: if false;
+    }
+
+    match /users/{userId} {
+      allow get: if isValidId(userId) && (
+        isAdmin() || (isSignedIn() && request.auth.uid == userId)
+      );
+      allow list: if isAdmin();
+      allow create: if isSignedIn() && isValidId(userId) && request.auth.uid == userId &&
+        isValidUserProfile(incoming()) &&
+        incoming().uid == userId &&
+        incoming().blocked == false &&
+        incoming().notes == '' &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time;
+      allow update: if isValidId(userId) && isValidUserProfile(incoming()) &&
+        incoming().uid == existing().uid &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time && (
+          (isAdmin() && incoming().diff(existing()).affectedKeys().hasOnly([
+            'notes', 'blocked', 'updatedAt'
+          ])) ||
+          (isSignedIn() && request.auth.uid == userId && existing().blocked == false &&
+            incoming().diff(existing()).affectedKeys().hasOnly([
+              'fullName', 'phone', 'city', 'preferredCurrency', 'updatedAt'
+            ])
+          )
+        );
+      allow delete: if isAdmin() && isValidId(userId);
+    }
+
+    match /promotions/{promoId} {
+      allow get: if isValidId(promoId);
+      allow list: if true;
+      allow create: if isAdmin() && isValidId(promoId) && isValidPromotion(incoming()) &&
+        incoming().id == promoId &&
+        incoming().updatedAt == request.time;
+      allow update: if isAdmin() && isValidId(promoId) && isValidPromotion(incoming()) &&
+        incoming().id == existing().id &&
+        incoming().updatedAt == request.time;
+      allow delete: if isAdmin() && isValidId(promoId);
+    }
+
+    match /orders/{orderId} {
+      allow get: if isValidId(orderId) && (
+        isAdmin() || (isSignedIn() && existing().ownerUid == request.auth.uid)
+      );
+      allow list: if isAdmin() || (isSignedIn() && resource.data.ownerUid == request.auth.uid);
+      allow create: if isSignedIn() && isValidId(orderId) && isValidOrder(incoming()) &&
+        incoming().ownerUid == request.auth.uid &&
+        incoming().status == 'en_attente_de_paiement' &&
+        incoming().adminNote == '' &&
+        incoming().paymentVerifiedBy == '' &&
+        incoming().providerOrderId == '' &&
+        incoming().fulfillmentMode == 'manual' &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time;
+      allow update: if isValidId(orderId) && isValidOrder(incoming()) &&
+        incoming().ownerUid == existing().ownerUid &&
+        incoming().orderNumber == existing().orderNumber &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time && (
+          // Action 1: Admin verification, status transition & supplier API dispatch
+          (isAdmin() && incoming().diff(existing()).affectedKeys().hasOnly([
+            'status', 'adminNote', 'totalUsd', 'totalCdf', 'transactionRef',
+            'paymentVerifiedBy', 'providerOrderId', 'fulfillmentMode', 'updatedAt'
+          ])) ||
+          // Action 2: Owner can cancel or attach manual payment proof / payToken ONLY while awaiting payment
+          (isSignedIn() && existing().ownerUid == request.auth.uid && existing().status == 'en_attente_de_paiement' && (
+            (incoming().status == 'annule' && incoming().diff(existing()).affectedKeys().hasOnly(['status', 'updatedAt'])) ||
+            (incoming().status == existing().status && incoming().diff(existing()).affectedKeys().hasOnly([
+              'transactionRef', 'proofImageUrl', 'proofFileName', 'paymentSubmittedAt', 'paymentChannel', 'payToken', 'updatedAt'
+            ]))
+          ))
+        );
+      allow delete: if isAdmin() && isValidId(orderId);
+    }
+
+    match /admins/{adminId} {
+      allow get: if isVerifiedUser() && isValidId(adminId) && request.auth.uid == adminId;
+      allow list, create, update, delete: if false;
+    }
+  }
+}
